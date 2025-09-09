@@ -9,8 +9,8 @@ import {
 
 import type { Route } from "./+types/root";
 import "./app.css";
-import { usePuterStore } from "~/lib/puter";
-import { useEffect } from "react";
+import {usePuterStore} from "~/lib/puter";
+import {useEffect} from "react";
 
 export const links: Route.LinksFunction = () => [
     { rel: "preconnect", href: "https://fonts.googleapis.com" },
@@ -29,7 +29,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
     const { init } = usePuterStore();
 
     useEffect(() => {
-        init();
+        init()
     }, [init]);
 
     return (
@@ -37,11 +37,10 @@ export function Layout({ children }: { children: React.ReactNode }) {
         <head>
             <meta charSet="utf-8" />
             <meta name="viewport" content="width=device-width, initial-scale=1" />
-            <title>ResumeMind</title> {/* ✅ Fallback title */}
             <Meta />
             <Links />
         </head>
-        <body>
+        <body suppressHydrationWarning={true}>
         <script src="https://js.puter.com/v2/"></script>
         {children}
         <ScrollRestoration />
@@ -66,7 +65,7 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
             error.status === 404
                 ? "The requested page could not be found."
                 : error.statusText || details;
-    } else if (import.meta.env.DEV && error instanceof Error) {
+    } else if (import.meta.env.DEV && error && error instanceof Error) {
         details = error.message;
         stack = error.stack;
     }

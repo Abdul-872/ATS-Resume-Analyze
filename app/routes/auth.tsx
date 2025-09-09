@@ -10,7 +10,8 @@ export const meta = () => ([
 const Auth = () => {
     const { isLoading, auth } = usePuterStore();
     const location = useLocation();
-    const next = location.search.split('next=')[1];
+    const search = new URLSearchParams(location.search);
+    const next = search.get('next') || '/';
     const navigate = useNavigate();
 
     useEffect(() => {
