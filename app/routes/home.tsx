@@ -28,20 +28,31 @@ export default function Home() {
 
     useEffect(() => {
         const loadResumes = async () => {
-            setLoadingResumes(true);
+            try {
+                setLoadingResumes(true);
 
-            const resumes = (await kv.list('resume:*', true)) as KVItem[];
+                const resumes = (await kv.list('resume:*', true)) as KVItem[];
 
-            const parsedResumes = resumes?.map((resume) => (
-                JSON.parse(resume.value) as Resume
-            ))
+                const parsedResumes = resumes?.map((resume) => {
+                    try {
+                        return JSON.parse(resume.value) as Resume;
+                    } catch (parseError) {
+                        console.error('Failed to parse resume:', parseError);
+                        return null;
+                    }
+                }).filter(Boolean) as Resume[];
 
-            setResumes(parsedResumes || []);
-            setLoadingResumes(false);
+                setResumes(parsedResumes || []);
+            } catch (error) {
+                console.error('Failed to load resumes:', error);
+                setResumes([]);
+            } finally {
+                setLoadingResumes(false);
+            }
         }
 
         loadResumes()
-    }, []);
+    }, [kv]);
 
     return <main className="bg-[url('/images/bg-main.svg')] bg-cover">
         <Navbar />

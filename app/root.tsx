@@ -29,7 +29,14 @@ export function Layout({ children }: { children: React.ReactNode }) {
     const { init } = usePuterStore();
 
     useEffect(() => {
-        init()
+        const initPuter = async () => {
+            try {
+                await init();
+            } catch (error) {
+                console.error('Failed to initialize Puter:', error);
+            }
+        };
+        initPuter();
     }, [init]);
 
     return (

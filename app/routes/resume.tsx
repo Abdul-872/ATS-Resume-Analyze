@@ -25,30 +25,45 @@ const Resume = () => {
 
     useEffect(() => {
         const loadResume = async () => {
-            const resume = await kv.get(`resume:${id}`);
+            try {
+                const resume = await kv.get(`resume:${id}`);
 
-            if(!resume) return;
+                if(!resume) {
+                    console.error('Resume not found');
+                    return;
+                }
 
-            const data = JSON.parse(resume);
+                const data = JSON.parse(resume);
 
-            const resumeBlob = await fs.read(data.resumePath);
-            if(!resumeBlob) return;
+                const resumeBlob = await fs.read(data.resumePath);
+                if(!resumeBlob) {
+                    console.error('Failed to load resume file');
+                    return;
+                }
 
-            const pdfBlob = new Blob([resumeBlob], { type: 'application/pdf' });
-            const resumeUrl = URL.createObjectURL(pdfBlob);
-            setResumeUrl(resumeUrl);
+                const pdfBlob = new Blob([resumeBlob], { type: 'application/pdf' });
+                const resumeUrl = URL.createObjectURL(pdfBlob);
+                setResumeUrl(resumeUrl);
 
-            const imageBlob = await fs.read(data.imagePath);
-            if(!imageBlob) return;
-            const imageUrl = URL.createObjectURL(imageBlob);
-            setImageUrl(imageUrl);
+                const imageBlob = await fs.read(data.imagePath);
+                if(!imageBlob) {
+                    console.error('Failed to load image file');
+                    return;
+                }
+                const imageUrl = URL.createObjectURL(imageBlob);
+                setImageUrl(imageUrl);
 
-            setFeedback(data.feedback);
-            console.log({resumeUrl, imageUrl, feedback: data.feedback });
+                setFeedback(data.feedback);
+                console.log({resumeUrl, imageUrl, feedback: data.feedback });
+            } catch (error) {
+                console.error('Failed to load resume:', error);
+            }
         }
 
-        loadResume();
-    }, [id]);
+        if (id) {
+            loadResume();
+        }
+    }, [id, kv, fs]);
 
     return (
         <main className="!pt-0">

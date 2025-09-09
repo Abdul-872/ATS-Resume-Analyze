@@ -92,7 +92,7 @@ interface PuterStore {
         flush: () => Promise<boolean | undefined>;
     };
 
-    init: () => void;
+    init: () => Promise<void>;
     clearError: () => void;
 }
 
@@ -241,28 +241,37 @@ export const usePuterStore = create<PuterStore>((set, get) => {
         }
     };
 
-    const init = (): void => {
+    const init = async (): Promise<void> => {
         const puter = getPuter();
         if (puter) {
             set({ puterReady: true });
-            checkAuthStatus();
+            await checkAuthStatus();
             return;
         }
 
-        const interval = setInterval(() => {
-            if (getPuter()) {
-                clearInterval(interval);
-                set({ puterReady: true });
-                checkAuthStatus();
-            }
-        }, 100);
+        return new Promise<void>((resolve, reject) => {
+            const interval = setInterval(async () => {
+                if (getPuter()) {
+                    clearInterval(interval);
+                    set({ puterReady: true });
+                    try {
+                        await checkAuthStatus();
+                        resolve();
+                    } catch (error) {
+                        reject(error);
+                    }
+                }
+            }, 100);
 
-        setTimeout(() => {
-            clearInterval(interval);
-            if (!getPuter()) {
-                setError("Puter.js failed to load within 10 seconds");
-            }
-        }, 10000);
+            setTimeout(() => {
+                clearInterval(interval);
+                if (!getPuter()) {
+                    const errorMsg = "Puter.js failed to load within 10 seconds";
+                    setError(errorMsg);
+                    reject(new Error(errorMsg));
+                }
+            }, 10000);
+        });
     };
 
     const write = async (path: string, data: string | File | Blob) => {
